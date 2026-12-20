@@ -58,13 +58,26 @@ Open **run/rescue.html** to compare six synthetic emergency offers. Click a lost
 
 The new offer table represents hypothetical equal-space units delivered before allocation. Its Jan 4 control expires exactly on the cutoff and gains zero orders. All 97 splits use Jan 5. The maximum applies only to these splits under the fixed queue and full-order policy. It does not optimize profit, route timing or load volume. The simulation never changes live reservations.
 
+## One phone call before the loading dock opens
+
+Sam has 27 overdue shipments still in transit at the close of December 11. Which supplier should get the first call? Ask SUP-0003 about nine shipments to cover the most open delays. If the oldest promise takes priority, call SUP-0004 instead. Its six include shipment b78908ef-5515-4f50-949d-a0eedda86a21, due December 2, nine calendar days earlier. The call list identifies exposure only. It does not predict how many shipments a call will recover.
+
+After verify.sh, run this from the repository root. Substitute your container name for packdemo if needed.
+
+    docker exec -i packdemo iris session IRIS -U SC <<'IR' | tee /dev/stderr | python3 -B check_calls.py
+    write ##class(PackLedger.Calls).Compare(),!
+    halt
+    IR
+
+Embedded Python reads the SC shipment table directly. Each policy breaks ties using the other criterion, then supplier ID. The checker independently reads the pipe-delimited snapshot and compares all six counts, oldest shipment IDs, calendar ages and both recommendations. No calls or messages are sent.
+
 ## Technology Bonus Table
 
 | Bonus Title | Proof | Added |
 | --- | --- | :---: |
 | Build Your Own Dataset | [Six original emergency loads](rescue.csv) form a new supplier-offer table. [Replay](rescue.py) consumes it and compares gained and displaced order IDs. [Tests](test_rescue.py) cover expiry and capacity. | + |
 | Business Intelligence Visualization | | |
-| Embedded Python | | |
+| Embedded Python | [IRIS call list](PackLedger.Calls.cls) ranks open delays by volume and age. [Reproduce both decisions](#one-phone-call-before-the-loading-dock-opens) and [cross-check against the snapshot](check_calls.py). | + |
 | Docker Container Usage | [Isolated SCO configuration](compose.yaml), [installer](install.sh) and [readback](verify.sh). Use the Compose instructions below to look up the next eligible PART004 lot. | + |
 | IPM Package Deployment | | |
 | Online Demo | | |
