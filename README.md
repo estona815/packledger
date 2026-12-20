@@ -1,5 +1,7 @@
 # PackLedger
 
+[Try the 96-slot truck in your browser](https://estona815.github.io/packledger/) · No login or installation. Compare **All canes** with **Best safe split**. One gains 46 new orders but breaks 18 promises. The other gains 42 and keeps every promise.
+
 **TL;DR** — Decide which holiday orders can be packed together. Replay CrunchCo's snapshot, inspect a blocked order down to a CSV row, and flag damp-air exposure in InterSystems Supply Chain Orchestrator. The Monday simulation reserves 126 whole orders out of 400 without spending a lot twice.
 
 ## Monday at the packing desk
@@ -80,13 +82,17 @@ Embedded Python reads the SC shipment table directly. Each policy breaks ties us
 | Embedded Python | [IRIS call list](PackLedger.Calls.cls) ranks open delays by volume and age. [Reproduce both decisions](#one-phone-call-before-the-loading-dock-opens) and [cross-check against the snapshot](check_calls.py). | + |
 | Docker Container Usage | [Isolated SCO configuration](compose.yaml), [installer](install.sh) and [readback](verify.sh). Use the Compose instructions below to look up the next eligible PART004 lot. | + |
 | IPM Package Deployment | | |
-| Online Demo | | |
+| Online Demo | [Interactive truck planner](https://estona815.github.io/packledger/) — slide through all 97 outcomes from the [allocator replay](frontier.py). No credentials needed. | + |
 | Implement an InterSystems Community Idea | | |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
 | Video | | |
+
+### Browser demo verification
+
+The slider selects precomputed results from the same planner used for the snapshot. One slot holds one pack of candy canes (12 ct) or gingerbread cookies (10 ct). Only aggregate counts are exported. The demo makes no live database queries. After preparing the data, run `python3 -B build_demo.py --check` to compare the full replay with the published file byte for byte.
 
 ### Docker Compose verification
 
