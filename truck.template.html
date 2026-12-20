@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PackLedger • The last truck</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;background:#f5f3e9;color:#11382e;font:16px/1.45 system-ui;padding:24px}
+header,section,nav,.labels{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{font-size:13px}header{border-bottom:1px solid #b7c1b6;padding-bottom:14px}header b{font-size:21px}
+h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.055em;line-height:1.03;margin:28px 0 12px}p{max-width:680px;margin:12px 0 20px}
+article{background:#103c32;color:#fffdf3;padding:clamp(14px,3vw,30px);border-radius:18px}
+#truck{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:15px 0}
+i{aspect-ratio:1;border-radius:3px;background:#eab679}i.c{background:repeating-linear-gradient(135deg,#fcf5e7 0 5px,#dd5144 5px 10px)}
+input{width:100%;accent-color:#c3f397;height:30px;margin:0}
+button{color:inherit;border:1px solid #77988c;background:transparent;padding:10px 14px;border-radius:24px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#c3f397;color:#143c31}nav{justify-content:start;margin:12px 0 0;font-size:14px}
+section{margin:20px 0;display:grid;grid-template-columns:repeat(3,1fr)}section div{border-top:2px solid;padding-top:8px}strong{display:block;font-size:clamp(28px,5vw,48px);letter-spacing:-.04em}
+#verdict{background:#dceec7;padding:14px;border-radius:8px}#verdict.warn{background:#ffdfc6}
+footer{margin:22px 0;color:#41594f}a{color:inherit}svg{width:100%;display:block;margin:10px 0}
+@media(max-width:540px){body{padding:14px}#truck{grid-template-columns:repeat(12,1fr)}section,.labels{font-size:13px}nav{gap:6px}button{padding:9px}}
+</style>
+<header><b>▥ PackLedger</b><span>Dispatch desk / Monday replay</span></header>
+<main><h1>One truck. 126 promises.</h1>
+<p>Fill 96 slots to reserve more of the 400 holiday orders. Can you keep every order already promised? Try all candy canes first.</p>
+<article><div class="labels"><b id="canes"></b><b id="cookies"></b></div><div id="truck" aria-hidden="true"></div>
+<input type="range" aria-label="Candy cane slots" id="mix" min="0" max="96" value="96">
+<nav><button data-n="96">All canes</button><button data-n="48">Half each</button><button data-n="0">All cookies</button><button data-n="5">Best safe split</button></nav></article>
+<div aria-live="polite"><section><div>Reserved<strong id="total"></strong></div><div>New orders<strong id="gain"></strong></div><div>Displaced<strong id="loss"></strong></div></section>
+<div id="verdict"></div></div>
+<h2>All 97 splits</h2><div class="labels"><span>Green keeps all prior orders</span><span>Rust displaces at least one</span></div>
+<svg viewBox="0 0 776 112" role="img" aria-label="Net orders added for each candy cane quantity. Five and six tie at 42 additional orders."></svg>
+<div class="labels"><span>0 canes</span><b id="net"></b><span>96 canes</span></div>
+</main><footer>Offline simulation using precomputed PackLedger results. Each bar shows net additional orders. All offers expire January 5, 2027. Reservations follow ship date then order ID. No live warehouse access. <a href="https://github.com/estona815/packledger#one-truck-96-slots--can-we-keep-every-promise">Reproduce on GitHub</a></footer>
+<script>
+const rows=COUNTS_HERE, el=id=>document.getElementById(id), slider=el('mix');
+function draw(){
+ const n=Number(slider.value),[g,l]=rows[n],net=g-l;
+ el('canes').textContent=n+' candy canes';el('cookies').textContent=(96-n)+' cookies';
+ el('truck').innerHTML='<i class="c"></i>'.repeat(n)+'<i></i>'.repeat(96-n);
+ el('total').textContent=126+net;el('gain').textContent='+'+g;el('loss').textContent=l;
+ el('verdict').className=l?'warn':'';
+ el('verdict').textContent=l?g+' new reservations hide '+l+' broken promises. Try moving slots toward cookies or compare the best safe split.':
+ net===42?'Best safe result. Both 5 and 6 candy cane slots add 42 orders without displacing anyone.':
+ 'Every promise kept. Another safe split adds '+(42-net)+' more orders.';
+ el('net').textContent='Net +'+net;
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.n)===n));
+ document.querySelector('svg').innerHTML=rows.map(([a,b],i)=>'<rect x="'+(8*i+1)+'" y="'+(108-2*(a-b))+'" width="6" height="'+(2*(a-b))+'" fill="'+(b?'#ab482b':'#217454')+'"/>').join('')+'<path d="M'+(8*n+4)+' 2v108" stroke="#111" stroke-width="3"/>';
+}
+slider.oninput=draw;document.querySelectorAll('button').forEach(b=>b.onclick=()=>{slider.value=b.dataset.n;draw()});draw();
+</script></html>
