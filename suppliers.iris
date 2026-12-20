@@ -1,0 +1,2 @@
+set s=##class(%Stream.FileCharacter).%New() do s.LinkToFile("/tmp/packledger/suppliers.csv") set header=s.ReadLine()
+while 's.AtEnd {set l=s.ReadLine() continue:l=""  set a=##class(SC.Data.Supplier).%New(),a.uid=$piece(l,",",1),a.name=$piece(l,",",2) do $system.Status.DisplayError(a.%Save())}
