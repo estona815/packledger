@@ -32,7 +32,7 @@ footer{margin:22px 0;color:#41594f}a{color:inherit}svg{width:100%;display:block;
 const rows=COUNTS_HERE, el=id=>document.getElementById(id), slider=el('mix');
 function draw(){
  const n=Number(slider.value),[g,l]=rows[n],net=g-l;
- el('canes').textContent=n+' candy canes';el('cookies').textContent=(96-n)+' cookies';
+ el('canes').textContent=n+' cane packs';el('cookies').textContent=(96-n)+' cookie packs';
  el('truck').innerHTML='<i class="c"></i>'.repeat(n)+'<i></i>'.repeat(96-n);
  el('total').textContent=126+net;el('gain').textContent='+'+g;el('loss').textContent=l;
  el('verdict').className=l?'warn':'';
