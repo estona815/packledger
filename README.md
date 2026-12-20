@@ -36,3 +36,54 @@ Dec 11 snapshot projected to Dec 14 with no intervening movements. Only Open ord
 ## Sources and authorship
 
 [Contest data](https://github.com/isc-chlangle/sc-developer-contest-setup/tree/90f15b90705043aab2cd79092db925acc3604a62/dataset) fetched at runtime for the contest. [Open-Meteo](https://open-meteo.com/) hourly outdoor relative humidity, CC BY 4.0, aggregated to daily peak and exposure hours. If unavailable, check manually. MIT covers original code only. OpenAI Codex generated code, tests, analysis and documentation from the participant's warehouse QA brief. No model runs in the application.
+
+## One truck, 96 slots — can we keep every promise?
+
+**Load 5 units of candy canes and 91 of gingerbread cookies.** This raises whole orders from 126 to 168 in the replay, while keeping all 126 original reservations. So does 6 / 90. A 2 / 94 load reaches the same total but displaces two orders. Counts alone would hide the difference.
+
+After preparing the data, run these once from the repository root.
+
+    python3 -B rescue.py
+    python3 -B frontier.py
+
+Open **run/rescue.html** to compare six synthetic emergency offers. Click a lost count to see the baseline orders displaced by a different allocation. Open **run/frontier.html** for every integer split of 96 units between PART001 and PART004. The allocator always starts from untouched stock. It ranks net gain first, then fewer displaced orders.
+
+| Allocation (001 / 004) | Newly covered | Displaced | Net gain |
+| --- | ---: | ---: | ---: |
+| 96 / 0 | 46 | 18 | 28 |
+| 0 / 96 | 43 | 4 | 39 |
+| 24 / 72 | 37 | 0 | 37 |
+| 2 / 94 | 44 | 2 | 42 |
+| **5 / 91** | **42** | **0** | **42** |
+
+The new offer table represents hypothetical equal-space units delivered before allocation. Its Jan 4 control expires exactly on the cutoff and gains zero orders. All 97 splits use Jan 5. The maximum applies only to these splits under the fixed queue and full-order policy. It does not optimize profit, route timing or load volume. The simulation never changes live reservations.
+
+## Technology Bonus Table
+
+| Bonus Title | Proof | Added |
+| --- | --- | :---: |
+| Build Your Own Dataset | [Six original emergency loads](rescue.csv) form a new supplier-offer table. [Replay](rescue.py) consumes it and compares gained and displaced order IDs. [Tests](test_rescue.py) cover expiry and capacity. | + |
+| Business Intelligence Visualization | | |
+| Embedded Python | | |
+| Docker Container Usage | [Isolated SCO configuration](compose.yaml), [installer](install.sh) and [readback](verify.sh). Use the Compose instructions below to look up the next eligible PART004 lot. | + |
+| IPM Package Deployment | | |
+| Online Demo | | |
+| Implement an InterSystems Community Idea | | |
+| Find a Bug in Supply Chain Orchestrator | | |
+| Complete the Survey | | |
+| First Article on Developer Community | | |
+| Second Article on Developer Community | | |
+| Video | | |
+
+### Docker Compose verification
+
+Use this as an alternative to the docker run step above, after python3 -B prepare.py. Start a **fresh** Compose project in this folder.
+
+    docker compose up -d
+    docker compose exec -T sco iris list
+
+Wait for IRIS to be running and SC to finish starting. Then run once.
+
+    bash verify.sh "$(docker compose ps -q sco)"
+
+Check for the PART004 lot with 50 units and Jan 14 expiry, 1,667 recorded arrivals, one metric and one route. A humidity issue is expected only when the historical weather check succeeds and its threshold is met. Stop the isolated service with docker compose stop.

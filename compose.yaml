@@ -1,0 +1,5 @@
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    network_mode: none
+    restart: "no"
