@@ -73,6 +73,19 @@ After verify.sh, run this from the repository root. Substitute your container na
 
 Embedded Python reads the SC shipment table directly. Each policy breaks ties using the other criterion, then supplier ID. The checker independently reads the pipe-delimited snapshot and compares all six counts, oldest shipment IDs, calendar ages and both recommendations. No calls or messages are sent.
 
+## Before Sam calls a supplier
+
+A delivery marked Delivered without a timestamp can silently disappear from the overdue queue. [PackLedger.Clean](PackLedger.Clean.cls) implements the [Data cleansing tool kit idea DPI-I-600](https://ideas.intersystems.com/ideas/DPI-I-600) for the warehouse's six-field inbound shipment feed. It runs in IRIS before shipment import. Sam can send a line number and a specific reason back to the source team instead of guessing which promise was missed.
+
+The tool checks field count, shipment and PO identifiers, repeated shipment IDs, supplier membership, shipment status, calendar timestamps and the snapshot cutoff. It proposes canonical IDs, whitespace cleanup and status casing. It never invents a delivery date. Both copies of a repeated shipment are held. Reports show the first ten repairs and the first ten quarantine cases with full counts. A repair still requires upstream correction before import. The fixed row count is a separate safeguard for this demo snapshot.
+
+During installation, read the two JSON reports immediately after class loading.
+
+* The staged feed passes with 1,777 accepted and no exceptions.
+* [Nine synthetic controls](exceptions.txt) yield one unchanged row, one suggested repair and seven quarantines. Line 3 has no arrival, and lines 8 and 9 collide. These controls never enter SCO.
+
+To inspect the controls again, run `write ##class(PackLedger.Clean).Review(1),!` in an IRIS session in SC. Use 0 for the staged feed. For a negative test in a separate working copy and another empty demo container, change only the first Shipped status in run/supply.txt to Delivered, leaving its arrival blank. Run install.sh. In our isolated run, row 1 was held for “status vs arrival”, installation stopped and `SELECT COUNT(*) FROM SC_Data.SupplyShipment` returned 0. Fix the upstream record and use a fresh demo environment. The installer does not roll back class loading.
+
 ## Technology Bonus Table
 
 | Bonus Title | Proof | Added |
@@ -83,7 +96,7 @@ Embedded Python reads the SC shipment table directly. Each policy breaks ties us
 | Docker Container Usage | [Isolated SCO configuration](compose.yaml), [installer](install.sh) and [readback](verify.sh). Use the Compose instructions below to look up the next eligible PART004 lot. | + |
 | IPM Package Deployment | | |
 | Online Demo | [Interactive truck planner](https://estona815.github.io/packledger/) — slide through all 97 outcomes from the [allocator replay](frontier.py). No credentials needed. | + |
-| Implement an InterSystems Community Idea | | |
+| Implement an InterSystems Community Idea | [DPI-I-600](https://ideas.intersystems.com/ideas/DPI-I-600) · [IRIS shipment cleansing](PackLedger.Clean.cls), [import gate](install.sh), [tests](test_clean.py) and [warehouse replay](#before-sam-calls-a-supplier). | + |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
